@@ -34,7 +34,10 @@
 
     <ItemGroup>
         <ProjectReference Include="..\SabreTools.FileTypes\SabreTools.FileTypes.csproj" />
-        <ProjectReference Include="..\SabreTools.Serialization\SabreTools.Serialization\SabreTools.Serialization.csproj" />
+        <ProjectReference Include="..\SabreTools.Serialization\SabreTools.Data.Models\SabreTools.Data.Models.csproj" />
+        <ProjectReference Include="..\SabreTools.Serialization\SabreTools.Metadata.DatFiles\SabreTools.Metadata.DatFiles.csproj" />
+        <ProjectReference Include="..\SabreTools.Serialization\SabreTools.Metadata.DatItems\SabreTools.Metadata.DatItems.csproj" />
+        <ProjectReference Include="..\SabreTools.Serialization\SabreTools.Metadata.Reports\SabreTools.Metadata.Reports.csproj" />
     </ItemGroup>
 
     <ItemGroup>

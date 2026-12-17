@@ -10,7 +10,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\SabreTools.DatTools\SabreTools.DatTools.csproj" />
-        <ProjectReference Include="..\SabreTools.Serialization\SabreTools.Serialization\SabreTools.Serialization.csproj" />
+        <ProjectReference Include="..\SabreTools.Serialization\SabreTools.Metadata.DatFiles\SabreTools.Metadata.DatFiles.csproj" />
     </ItemGroup>
 
     <ItemGroup>
