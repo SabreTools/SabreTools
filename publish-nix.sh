@@ -2,7 +2,7 @@
 
 # This batch file assumes the following:
 # - .NET 11.0 (or newer) SDK is installed and in PATH
-# - zip is installed and in PATH
+# - zip is installed and in PATH (required for archiving)
 # - Git is installed and in PATH (optional for latest commit)
 #
 # If any of these are not satisfied, the operation may fail
@@ -48,6 +48,14 @@ done
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "The .NET 11 (or greater) SDK needs to be installed and in PATH"
     exit 127
+fi
+
+# Set the no archive flag if zip is not installed
+if [ $NO_ARCHIVE = false ]; then
+    if ! command -v zip >/dev/null 2>&1; then
+        echo "zip not found, enabling no archive flag"
+        NO_ARCHIVE=true
+    fi
 fi
 
 # Set the current directory as a variable
