@@ -46,6 +46,12 @@ if ! command -v dotnet >/dev/null 2>&1; then
     exit 127
 fi
 
+# Report and exit if no build type has been selected
+if [[ $INCLUDE_DEBUG = false && $INCLUDE_RELEASE = false ]]; then
+    echo "No build type(s) were selected"
+    exit 2
+fi
+
 # Set the no archive flag if zip is not installed
 if [ $NO_ARCHIVE = false ]; then
     if ! command -v zip >/dev/null 2>&1; then
