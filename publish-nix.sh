@@ -44,6 +44,12 @@ while getopts "udrbav:" OPTION; do
     esac
 done
 
+# Ensure that the dotnet executable exists
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "The .NET 11 (or greater) SDK needs to be installed and in PATH"
+    exit 127
+fi
+
 # Set the current directory as a variable
 BUILD_FOLDER=$PWD
 
