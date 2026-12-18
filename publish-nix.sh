@@ -12,11 +12,10 @@
 USE_ALL=false
 INCLUDE_DEBUG=false
 INCLUDE_RELEASE=false
-NO_BUILD=false
 NO_ARCHIVE=false
 HAS_VERSION=false
 BUILD_VERSION="NONE"
-while getopts "udrbav:" OPTION; do
+while getopts "udrav:" OPTION; do
     case $OPTION in
     u)
         USE_ALL=true
@@ -26,9 +25,6 @@ while getopts "udrbav:" OPTION; do
         ;;
     r)
         INCLUDE_RELEASE=true
-        ;;
-    b)
-        NO_BUILD=true
         ;;
     a)
         NO_ARCHIVE=true
@@ -73,7 +69,6 @@ echo "Selected Options:"
 echo "  Use all frameworks (-u)               $USE_ALL"
 echo "  Include debug builds (-d)             $INCLUDE_DEBUG"
 echo "  Include release builds (-r)           $INCLUDE_RELEASE"
-echo "  No build (-b)                         $NO_BUILD"
 echo "  No archive (-a)                       $NO_ARCHIVE"
 echo "  Version (-v)                          $HAS_VERSION ($BUILD_VERSION)"
 echo " "
@@ -92,50 +87,47 @@ VALID_APPLE_FRAMEWORKS=("net6.0" "net7.0" "net8.0" "net9.0" "net10.0" "net11.0")
 VALID_CROSS_PLATFORM_FRAMEWORKS=("netcoreapp3.1" "net5.0" "net6.0" "net7.0" "net8.0" "net9.0" "net10.0" "net11.0")
 VALID_CROSS_PLATFORM_RUNTIMES=("win-arm64" "linux-x64" "linux-arm64" "osx-x64" "osx-arm64")
 
-# Only build if requested
-if [ $NO_BUILD = false ]; then
-    # Restore Nuget packages for all builds
-    echo "Restoring Nuget packages"
-    dotnet restore
+# Restore Nuget packages for all builds
+echo "Restoring Nuget packages"
+dotnet restore
 
-    # Create Nuget Packages
-    dotnet pack SabreTools.DatTools/SabreTools.DatTools.csproj --output $BUILD_FOLDER -c Debug
-    dotnet pack SabreTools.FileTypes/SabreTools.FileTypes.csproj --output $BUILD_FOLDER -c Debug
+# Create Nuget Packages
+dotnet pack SabreTools.DatTools/SabreTools.DatTools.csproj --output $BUILD_FOLDER -c Debug
+dotnet pack SabreTools.FileTypes/SabreTools.FileTypes.csproj --output $BUILD_FOLDER -c Debug
 
-    # Build SabreTools
-    for FRAMEWORK in "${FRAMEWORKS[@]}"; do
-        for RUNTIME in "${RUNTIMES[@]}"; do
-            # Output the current build
-            echo "===== Build SabreTools - $FRAMEWORK, $RUNTIME ====="
+# Build SabreTools
+for FRAMEWORK in "${FRAMEWORKS[@]}"; do
+    for RUNTIME in "${RUNTIMES[@]}"; do
+        # Output the current build
+        echo "===== Build SabreTools - $FRAMEWORK, $RUNTIME ====="
 
-            # If we have an invalid combination of framework and runtime
-            if [[ ! $(echo ${VALID_CROSS_PLATFORM_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
-                if [[ $(echo ${VALID_CROSS_PLATFORM_RUNTIMES[@]} | fgrep -w $RUNTIME) ]]; then
-                    echo "Skipped due to invalid combination"
-                    continue
-                fi
+        # If we have an invalid combination of framework and runtime
+        if [[ ! $(echo ${VALID_CROSS_PLATFORM_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
+            if [[ $(echo ${VALID_CROSS_PLATFORM_RUNTIMES[@]} | fgrep -w $RUNTIME) ]]; then
+                echo "Skipped due to invalid combination"
+                continue
             fi
+        fi
 
-            # If we have Apple silicon but an unsupported framework
-            if [[ ! $(echo ${VALID_APPLE_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
-                if [ $RUNTIME = "osx-arm64" ]; then
-                    echo "Skipped due to no Apple Silicon support"
-                    continue
-                fi
+        # If we have Apple silicon but an unsupported framework
+        if [[ ! $(echo ${VALID_APPLE_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
+            if [ $RUNTIME = "osx-arm64" ]; then
+                echo "Skipped due to no Apple Silicon support"
+                continue
             fi
+        fi
 
-            # Only include Debug if set
-            if [ $INCLUDE_DEBUG = true ]; then
-                dotnet publish SabreTools/SabreTools.csproj -f $FRAMEWORK -r $RUNTIME -c Debug ---version-suffix $COMMIT
-            fi
+        # Only include Debug if set
+        if [ $INCLUDE_DEBUG = true ]; then
+            dotnet publish SabreTools/SabreTools.csproj -f $FRAMEWORK -r $RUNTIME -c Debug ---version-suffix $COMMIT
+        fi
 
-            # Only include Release if set
-            if [ $INCLUDE_RELEASE = true ]; then
-                dotnet publish SabreTools/SabreTools.csproj -f $FRAMEWORK -r $RUNTIME -c Release ---version-suffix $COMMIT
-            fi
-        done
+        # Only include Release if set
+        if [ $INCLUDE_RELEASE = true ]; then
+            dotnet publish SabreTools/SabreTools.csproj -f $FRAMEWORK -r $RUNTIME -c Release ---version-suffix $COMMIT
+        fi
     done
-fi
+done
 
 # Only create archives if requested
 if [ $NO_ARCHIVE = false ]; then
